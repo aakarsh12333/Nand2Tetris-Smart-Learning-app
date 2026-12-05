@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent-lavender: #B5A5EA;
+  --color-accent-yellow: #FDE68A;
+  --color-accent-mint: #99F6E4;
+  --color-accent-sky: #BAE6FD;
+  --color-accent-lilac: #DDD6FE;
+
+  --color-light-primary: #6341D5;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #7C5DF0;
+  --color-light-on-primary-container: #060606;
+  --color-light-secondary: #615593;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #C6B8FD;
+  --color-light-on-secondary-container: #1D0F4C;
+  --color-light-tertiary: #884E00;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #FFDCBF;
+  --color-light-on-tertiary-container: #2D1600;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #410002;
+  --color-light-background: #FDF8FF;
+  --color-light-on-background: #1C1A23;
+  --color-light-surface: #FDF8FF;
+  --color-light-surface-dim: #DDD8E4;
+  --color-light-surface-bright: #FFFFFF;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F7F1FE;
+  --color-light-surface-container: #F1EBF8;
+  --color-light-surface-container-high: #ECE6F3;
+  --color-light-surface-container-highest: #E6E0ED;
+  --color-light-on-surface: #1C1A23;
+  --color-light-surface-variant: #E6DFF3;
+  --color-light-on-surface-variant: #484554;
+  --color-light-outline: #797586;
+  --color-light-outline-variant: #CAC4D7;
+  --color-light-inverse-surface: #312F38;
+  --color-light-inverse-on-surface: #F4EEFB;
+  --color-light-inverse-primary: #CBBEFF;
+
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-headline: "Plus Jakarta Sans", sans-serif;
+  --font-title: "Plus Jakarta Sans", sans-serif;
+  --font-body: "Rubik", sans-serif;
+  --font-label: "Rubik", sans-serif;
+  --font-mono: "Fira Code", monospace;
+
+  --radius-sm: 8px;
+  --radius-DEFAULT: 16px;
+  --radius-md: 20px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 40px;
+  --spacing-page-margin: 24px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+    background-color: var(--color-light-surface-container-low);
+    color: var(--color-light-on-surface);
+    font-family: var(--font-body);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

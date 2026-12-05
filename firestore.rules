@@ -1,0 +1,162 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMonthlyLessons(m) {
+      return m is map
+        && m.keys().hasAll(['oct', 'nov', 'dec', 'jan'])
+        && m.keys().hasOnly(['oct', 'nov', 'dec', 'jan'])
+        && m.oct is int && m.oct >= 0 && m.oct <= 200
+        && m.nov is int && m.nov >= 0 && m.nov <= 200
+        && m.dec is int && m.dec >= 0 && m.dec <= 200
+        && m.jan is int && m.jan >= 0 && m.jan <= 200;
+    }
+
+    function isValidMonthlyHours(m) {
+      return m is map
+        && m.keys().hasAll(['oct', 'nov', 'dec', 'jan'])
+        && m.keys().hasOnly(['oct', 'nov', 'dec', 'jan'])
+        && m.oct is number && m.oct >= 0 && m.oct <= 500
+        && m.nov is number && m.nov >= 0 && m.nov <= 500
+        && m.dec is number && m.dec >= 0 && m.dec <= 500
+        && m.jan is number && m.jan >= 0 && m.jan <= 500;
+    }
+
+    function isValidUserProgress(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'activeChapterId',
+          'completedLessons',
+          'bookmarkedChapterIds',
+          'todayMins',
+          'dailyGoalMins',
+          'weeklyStudyMins',
+          'monthlyLessons',
+          'monthlyHours',
+          'lastStudyDate',
+          'simulationsRun',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'activeChapterId',
+          'completedLessons',
+          'bookmarkedChapterIds',
+          'todayMins',
+          'dailyGoalMins',
+          'weeklyStudyMins',
+          'monthlyLessons',
+          'monthlyHours',
+          'lastStudyDate',
+          'simulationsRun',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && (data.activeChapterId == null || (data.activeChapterId is int && data.activeChapterId >= 1 && data.activeChapterId <= 4))
+        && data.completedLessons is list
+        && data.completedLessons.size() <= 60
+        && (data.completedLessons.size() == 0 || (data.completedLessons[0] is string && data.completedLessons[0].size() <= 32))
+        && data.bookmarkedChapterIds is list
+        && data.bookmarkedChapterIds.size() <= 4
+        && (data.bookmarkedChapterIds.size() == 0 || (data.bookmarkedChapterIds[0] is int && data.bookmarkedChapterIds[0] >= 1 && data.bookmarkedChapterIds[0] <= 4))
+        && data.todayMins is number && data.todayMins >= 0 && data.todayMins <= 1440
+        && data.dailyGoalMins is number && data.dailyGoalMins >= 5 && data.dailyGoalMins <= 480
+        && data.weeklyStudyMins is number && data.weeklyStudyMins >= 0 && data.weeklyStudyMins <= 10080
+        && isValidMonthlyLessons(data.monthlyLessons)
+        && isValidMonthlyHours(data.monthlyHours)
+        && data.lastStudyDate is string && data.lastStudyDate.size() <= 32
+        && data.simulationsRun is int && data.simulationsRun >= 0 && data.simulationsRun <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /userProgress/{userId} {
+      allow list: if false;
+
+      allow get: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProgress(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProgress(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update lesson completion & monthly lesson tally
+          incoming().diff(existing()).affectedKeys().hasOnly(['completedLessons', 'monthlyLessons', 'activeChapterId', 'lastStudyDate', 'updatedAt'])
+          ||
+          // Action: Update bookmarks
+          incoming().diff(existing()).affectedKeys().hasOnly(['bookmarkedChapterIds', 'updatedAt'])
+          ||
+          // Action: Set active chapter
+          incoming().diff(existing()).affectedKeys().hasOnly(['activeChapterId', 'updatedAt'])
+          ||
+          // Action: Log study session minutes
+          incoming().diff(existing()).affectedKeys().hasOnly(['todayMins', 'weeklyStudyMins', 'monthlyHours', 'lastStudyDate', 'updatedAt'])
+          ||
+          // Action: Record simulation run
+          incoming().diff(existing()).affectedKeys().hasOnly(['simulationsRun', 'lastStudyDate', 'updatedAt'])
+          ||
+          // Action: Reset progress to scratch (zero/null)
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'activeChapterId',
+            'completedLessons',
+            'bookmarkedChapterIds',
+            'todayMins',
+            'dailyGoalMins',
+            'weeklyStudyMins',
+            'monthlyLessons',
+            'monthlyHours',
+            'lastStudyDate',
+            'simulationsRun',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId;
+    }
+  }
+}

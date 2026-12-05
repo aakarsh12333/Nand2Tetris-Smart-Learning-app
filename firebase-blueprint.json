@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Stores a signed-in student's Nand2Tetris Part I learning progress starting from zero/null, including completed lessons, active chapter, bookmarks, study time, monthly metrics, and simulation count.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning learner."
+        },
+        "activeChapterId": {
+          "type": "integer",
+          "description": "Currently active chapter (1-4) or null when not yet started."
+        },
+        "completedLessons": {
+          "type": "array",
+          "description": "Bounded list of completed lesson IDs across Chapters 1-4 (max 60)."
+        },
+        "bookmarkedChapterIds": {
+          "type": "array",
+          "description": "Bounded list of bookmarked chapter IDs (max 4)."
+        },
+        "todayMins": {
+          "type": "number",
+          "description": "Minutes studied today (0-1440)."
+        },
+        "dailyGoalMins": {
+          "type": "number",
+          "description": "Daily target study minutes (5-480)."
+        },
+        "weeklyStudyMins": {
+          "type": "number",
+          "description": "Total minutes studied this week (0-10080)."
+        },
+        "monthlyLessons": {
+          "type": "object",
+          "description": "Fixed-key map of completed lessons per month (oct, nov, dec, jan)."
+        },
+        "monthlyHours": {
+          "type": "object",
+          "description": "Fixed-key map of logged study hours per month (oct, nov, dec, jan)."
+        },
+        "lastStudyDate": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "ISO calendar date (YYYY-MM-DD) of last study activity, or empty string."
+        },
+        "simulationsRun": {
+          "type": "integer",
+          "description": "Count of interactive hardware simulations executed by the learner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when learner progress was initialized."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest progress update."
+        }
+      },
+      "required": [
+        "uid",
+        "activeChapterId",
+        "completedLessons",
+        "bookmarkedChapterIds",
+        "todayMins",
+        "dailyGoalMins",
+        "weeklyStudyMins",
+        "monthlyLessons",
+        "monthlyHours",
+        "lastStudyDate",
+        "simulationsRun",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/userProgress/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Per-user private Nand2Tetris learning progress document keyed by Firebase Auth UID. No PII is stored here."
+    }
+  }
+}

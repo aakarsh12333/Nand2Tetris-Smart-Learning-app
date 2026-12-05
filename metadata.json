@@ -1,0 +1,6 @@
+{
+  "name": "Nand2Tetris Smart Learning",
+  "description": "Desktop study hub for mastering hardware architecture from Nand to Computer with interactive HDL labs, binary arithmetic, sequential logic, and Hack assembly.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
